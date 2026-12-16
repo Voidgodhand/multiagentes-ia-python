@@ -166,3 +166,9 @@ docker-compose.yml · .env.example · Makefile · scripts/check.ps1
 | `/health` do orquestrador `degradado` | Algum Agent Card não pôde ser lido — veja `docker compose logs orquestrador` |
 | Erro de chave na inicialização | Preencha `OPENAI_APIKEY` no `.env` ou use `LLM_MODE=fake` |
 | Rastrear um atendimento | `docker compose logs \| Select-String <correlation_id>` |
+
+## Publicacao no Render (plano gratuito)
+
+O Blueprint `render.yaml` cria um unico Web Service gratuito a partir de `Dockerfile.render`. A imagem mantem os tres agentes em processos separados e o chat atras do Nginx; somente o frontend e as rotas permitidas do orquestrador ficam publicos. O deployment usa `LLM_MODE=fake`, sem chamadas pagas a OpenAI, e nao cria banco porque o projeto nao usa armazenamento persistente.
+
+Conecte o repositorio ao Render como Blueprint e escolha o plano Free. O GitHub Actions executa testes e build; para habilitar o deploy, adicione o Deploy Hook do servico como secret `RENDER_DEPLOY_HOOK` nas configuracoes do repositorio. O endpoint de saude e `/healthz`. Servicos gratuitos entram em repouso apos 15 minutos sem trafego e podem levar cerca de um minuto para acordar.

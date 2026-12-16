@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: multiagentes-ia-python
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    autoDeployTrigger: off
+    healthCheckPath: /healthz
+    envVars:
+      - key: LLM_MODE
+        value: fake
+      - key: LOG_LEVEL
+        value: INFO
