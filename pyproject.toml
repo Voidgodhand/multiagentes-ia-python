@@ -1,0 +1,72 @@
+[project]
+name = "multiagentes-ia-python"
+version = "1.0.0"
+description = "Atendimento multiagentes (orquestrador + especialistas) com A2A e OpenAI"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "respx>=0.22",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pyyaml>=6",
+    "types-pyyaml",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "agents/common",
+    "agents/orquestrador",
+    "agents/especialista_seguranca",
+    "agents/especialista_comercial",
+    "tests_e2e",
+]
+
+# ---------------- Qualidade de código (compartilhado) ----------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["specs", ".specify", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # acentos em strings pt-BR
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+"tests_e2e/**" = ["S101", "S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["agentes_common", "orquestrador", "especialista_seguranca", "especialista_comercial"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+files = [
+    "agents/common/src",
+    "agents/orquestrador/src",
+    "agents/especialista_seguranca/src",
+    "agents/especialista_comercial/src",
+]
+explicit_package_bases = true
+mypy_path = "agents/common/src:agents/orquestrador/src:agents/especialista_seguranca/src:agents/especialista_comercial/src"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-m 'not live' --import-mode=importlib"
+markers = ["live: testes que chamam a OpenAI real ou exigem o ambiente docker em execução"]
+testpaths = [
+    "agents/common/tests",
+    "agents/orquestrador/tests",
+    "agents/especialista_seguranca/tests",
+    "agents/especialista_comercial/tests",
+]

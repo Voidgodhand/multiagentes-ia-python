@@ -1,0 +1,80 @@
+# Ambiente completo: orquestrador + 2 especialistas (A2A v1.0) compartilhando a mesma
+# configuração da OpenAI (.env).  Uso:  docker compose up --build -d
+name: multiagentes-ia
+
+x-agente-comum: &agente-comum
+  env_file:
+    - path: .env
+      required: true
+  environment: &env-comum
+    OTEL_INSTRUMENTATION_A2A_SDK_ENABLED: "false"
+    # Permite sobrescrever no shell, ex.: LLM_MODE=fake docker compose up -d
+    LLM_MODE: ${LLM_MODE:-openai}
+  networks: [agentes-net]
+  restart: unless-stopped
+
+services:
+  especialista-seguranca:
+    <<: *agente-comum
+    build:
+      context: .
+      dockerfile: agents/especialista_seguranca/Dockerfile
+    image: multiagentes/especialista-seguranca:1.0.0
+    environment:
+      <<: *env-comum
+      AGENT_PUBLIC_URL: http://especialista-seguranca:8001
+    ports:
+      - "${SEGURANCA_HOST_PORT:-8001}:8001"
+
+  especialista-comercial:
+    <<: *agente-comum
+    build:
+      context: .
+      dockerfile: agents/especialista_comercial/Dockerfile
+    image: multiagentes/especialista-comercial:1.0.0
+    environment:
+      <<: *env-comum
+      AGENT_PUBLIC_URL: http://especialista-comercial:8002
+    ports:
+      - "${COMERCIAL_HOST_PORT:-8002}:8002"
+
+  orquestrador:
+    <<: *agente-comum
+    build:
+      context: .
+      dockerfile: agents/orquestrador/Dockerfile
+    image: multiagentes/orquestrador:1.0.0
+    environment:
+      <<: *env-comum
+      AGENT_PUBLIC_URL: http://orquestrador:8000
+      SPECIALIST_URLS: especialista-seguranca=http://especialista-seguranca:8001,especialista-comercial=http://especialista-comercial:8002
+    ports:
+      - "${ORQUESTRADOR_HOST_PORT:-8000}:8000"
+    depends_on:
+      especialista-seguranca:
+        condition: service_healthy
+      especialista-comercial:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    image: multiagentes/frontend:1.0.0
+    environment:
+      ORQUESTRADOR_URL: ${ORQUESTRADOR_URL:-http://orquestrador:8000}
+    ports:
+      - "${FRONTEND_HOST_PORT:-3000}:8080"
+    depends_on:
+      orquestrador:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks: [agentes-net]
+    restart: unless-stopped
+
+networks:
+  agentes-net:
+    driver: bridge

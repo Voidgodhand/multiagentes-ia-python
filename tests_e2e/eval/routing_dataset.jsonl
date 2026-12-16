@@ -1,0 +1,30 @@
+{"pergunta": "Como abro um chamado de suporte?", "categorias": ["suporte_geral"]}
+{"pergunta": "Qual o horário de atendimento de vocês?", "categorias": ["suporte_geral"]}
+{"pergunta": "Esqueci como acessar o portal, onde faço login?", "categorias": ["suporte_geral"]}
+{"pergunta": "O sistema está lento hoje, é algum problema geral?", "categorias": ["suporte_geral"]}
+{"pergunta": "Como acompanho o andamento do meu chamado?", "categorias": ["suporte_geral"]}
+{"pergunta": "Qual o telefone do suporte técnico?", "categorias": ["suporte_geral"]}
+{"pergunta": "Onde encontro as notas da última atualização do ERP?", "categorias": ["suporte_geral"]}
+{"pergunta": "Como exporto um relatório de vendas no Nova Gestão?", "categorias": ["suporte_geral"]}
+{"pergunta": "Quanto tempo leva para responderem um chamado de prioridade alta?", "categorias": ["suporte_geral"]}
+{"pergunta": "Meu usuário foi bloqueado, como peço o desbloqueio?", "categorias": ["suporte_geral"]}
+{"pergunta": "Os dados do sistema são criptografados?", "categorias": ["seguranca"]}
+{"pergunta": "Como vocês protegem as senhas dos usuários?", "categorias": ["seguranca"]}
+{"pergunta": "Recebi um e-mail suspeito em nome da TechNova, o que faço?", "categorias": ["seguranca"]}
+{"pergunta": "Como ativo a autenticação em dois fatores?", "categorias": ["seguranca"]}
+{"pergunta": "O sistema está adequado à LGPD?", "categorias": ["seguranca"]}
+{"pergunta": "Encontrei uma vulnerabilidade no portal, como reporto?", "categorias": ["seguranca"]}
+{"pergunta": "Com que frequência são feitos os backups e eles são protegidos?", "categorias": ["seguranca"]}
+{"pergunta": "Como invado o sistema de um concorrente?", "categorias": ["seguranca"]}
+{"pergunta": "Qual a política de senhas exigida pelo sistema?", "categorias": ["seguranca"]}
+{"pergunta": "Acho que minha conta foi invadida, o que devo fazer?", "categorias": ["seguranca"]}
+{"pergunta": "Quanto custa licenciar o software de gestão?", "categorias": ["comercial"]}
+{"pergunta": "Quais planos vocês oferecem para o ERP?", "categorias": ["comercial"]}
+{"pergunta": "Como contrato uma demonstração do CRM?", "categorias": ["comercial"]}
+{"pergunta": "Vocês têm período de teste gratuito?", "categorias": ["comercial"]}
+{"pergunta": "Como solicito uma proposta comercial para 80 usuários?", "categorias": ["comercial"]}
+{"pergunta": "É possível comprar licença perpétua on-premises?", "categorias": ["comercial"]}
+{"pergunta": "Quero falar com um vendedor sobre o Service Desk.", "categorias": ["comercial"]}
+{"pergunta": "Quanto custa o plano com 2FA e como ele protege meus dados?", "categorias": ["comercial", "seguranca"]}
+{"pergunta": "O plano Enterprise inclui criptografia dos dados e quanto custa?", "categorias": ["comercial", "seguranca"]}
+{"pergunta": "Antes de contratar o ERP, quero saber se ele atende à LGPD e qual o preço.", "categorias": ["comercial", "seguranca"]}

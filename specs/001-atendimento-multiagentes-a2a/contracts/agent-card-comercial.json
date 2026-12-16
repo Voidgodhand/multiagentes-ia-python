@@ -1,0 +1,54 @@
+{
+  "name": "Especialista Comercial",
+  "description": "Agente especialista da TechNova Soluções em TI que atende clientes interessados em adquirir ou contratar os softwares da empresa: produtos, planos, modalidades de contratação, demonstrações e contato com vendas.",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "TechNova Soluções em TI",
+    "url": "https://technova.example"
+  },
+  "supportedInterfaces": [
+    {
+      "url": "http://especialista-comercial:8002/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "catalogo-de-produtos",
+      "name": "Catálogo de produtos",
+      "description": "Apresenta os softwares da empresa, suas funcionalidades e para qual perfil de cliente cada um é indicado.",
+      "tags": ["comercial", "produtos", "funcionalidades", "software"],
+      "examples": [
+        "Quais softwares vocês oferecem para gestão empresarial?",
+        "O ERP de vocês tem módulo financeiro?"
+      ]
+    },
+    {
+      "id": "planos-e-precos",
+      "name": "Planos, preços e licenciamento",
+      "description": "Explica planos, modalidades de licenciamento (assinatura, on-premises), faixas de preço de referência e condições comerciais.",
+      "tags": ["comercial", "precos", "planos", "licenca", "assinatura"],
+      "examples": [
+        "Quanto custa licenciar o software de gestão?",
+        "Quais planos vocês oferecem para o ERP?"
+      ]
+    },
+    {
+      "id": "contratacao-e-demonstracao",
+      "name": "Contratação e demonstração",
+      "description": "Orienta como contratar, solicitar demonstração, proposta comercial ou falar com o time de vendas.",
+      "tags": ["comercial", "contratacao", "demonstracao", "proposta", "vendas"],
+      "examples": [
+        "Como contrato uma demonstração?",
+        "Como solicito uma proposta comercial?"
+      ]
+    }
+  ]
+}

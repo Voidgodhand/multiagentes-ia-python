@@ -1,0 +1,111 @@
+openapi: 3.1.0
+info:
+  title: Agente Especialista (Segurança | Comercial) - TechNova
+  version: 1.0.0
+  description: |
+    Contrato comum aos dois especialistas. Cada especialista é um serviço independente
+    (segurança: porta 8001; comercial: porta 8002) com o mesmo formato de interface.
+    A comunicação com o orquestrador ocorre EXCLUSIVAMENTE via A2A (POST /a2a).
+    O endpoint REST /api/v1/perguntas existe apenas para teste isolado via Swagger
+    (User Story 2, Independent Test) e NÃO é usado pelo orquestrador.
+servers:
+  - url: http://localhost:8001
+    description: Especialista em Segurança da Informação
+  - url: http://localhost:8002
+    description: Especialista Comercial
+paths:
+  /.well-known/agent-card.json:
+    get:
+      tags: [A2A]
+      operationId: agentCard
+      summary: Agent Card (A2A v1.0) com as habilidades do especialista
+      responses:
+        '200':
+          description: Agent Card. Ver contracts/agent-card-*.json
+          content:
+            application/json:
+              schema: { type: object }
+  /a2a:
+    post:
+      tags: [A2A]
+      operationId: a2aJsonRpc
+      summary: Endpoint JSON-RPC 2.0 do protocolo A2A (método SendMessage)
+      description: Contrato detalhado em contracts/a2a-protocol.md.
+      parameters:
+        - name: A2A-Version
+          in: header
+          required: true
+          schema: { type: string, enum: ['1.0'] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: Resposta JSON-RPC (result = Task ou error)
+          content:
+            application/json:
+              schema: { type: object }
+  /api/v1/perguntas:
+    post:
+      tags: [Teste direto]
+      operationId: responderPergunta
+      summary: Responde diretamente uma pergunta do domínio (uso de teste/demonstração)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerguntaEspecialista'
+      responses:
+        '200':
+          description: Resposta do especialista
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaEspecialista'
+        '422': { $ref: '#/components/responses/Erro' }
+        '503': { $ref: '#/components/responses/Erro' }
+  /health:
+    get:
+      tags: [Operacional]
+      operationId: health
+      responses:
+        '200':
+          description: Serviço no ar
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, agente, versao]
+                properties:
+                  status: { type: string, enum: [ok, degradado] }
+                  agente: { type: string }
+                  versao: { type: string }
+components:
+  responses:
+    Erro:
+      description: Erro padronizado (mesmo schema ErrorResponse do orquestrador)
+      content:
+        application/json:
+          schema:
+            $ref: './orchestrator-openapi.yaml#/components/schemas/ErrorResponse'
+  schemas:
+    PerguntaEspecialista:
+      type: object
+      additionalProperties: false
+      required: [nome_usuario, pergunta]
+      properties:
+        nome_usuario: { type: string, minLength: 1, maxLength: 100 }
+        pergunta: { type: string, minLength: 1, maxLength: 2000 }
+    RespostaEspecialista:
+      type: object
+      required: [agente, resposta, proximos_passos, dentro_do_dominio]
+      properties:
+        agente: { type: string, example: especialista-seguranca }
+        resposta: { type: string }
+        proximos_passos: { type: array, items: { type: string } }
+        dentro_do_dominio:
+          type: boolean
+          description: false quando a pergunta não pertence ao domínio do especialista (FR-015)

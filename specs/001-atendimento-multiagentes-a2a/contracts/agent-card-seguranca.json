@@ -1,0 +1,55 @@
+{
+  "name": "Especialista em Segurança da Informação",
+  "description": "Agente especialista da TechNova Soluções em TI que responde perguntas sobre segurança da informação dos sistemas da empresa: proteção de dados, autenticação, boas práticas, incidentes e conformidade. Recusa solicitações de natureza ofensiva.",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "TechNova Soluções em TI",
+    "url": "https://technova.example"
+  },
+  "supportedInterfaces": [
+    {
+      "url": "http://especialista-seguranca:8001/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "protecao-de-dados",
+      "name": "Proteção de dados e privacidade",
+      "description": "Explica como os sistemas protegem dados (criptografia, armazenamento de senhas, backups) e aspectos de privacidade e LGPD.",
+      "tags": ["seguranca", "criptografia", "lgpd", "privacidade", "dados"],
+      "examples": [
+        "Os dados do sistema são criptografados?",
+        "Como vocês protegem as senhas dos usuários?",
+        "O sistema está adequado à LGPD?"
+      ]
+    },
+    {
+      "id": "autenticacao-e-acesso",
+      "name": "Autenticação e controle de acesso",
+      "description": "Orienta sobre autenticação em dois fatores, políticas de senha, perfis de acesso e boas práticas de conta.",
+      "tags": ["seguranca", "autenticacao", "2fa", "mfa", "acesso"],
+      "examples": [
+        "Como ativo a autenticação em dois fatores?",
+        "Qual a política de senhas do portal?"
+      ]
+    },
+    {
+      "id": "incidentes-e-ameacas",
+      "name": "Incidentes e ameaças",
+      "description": "Orienta de forma defensiva sobre phishing, e-mails suspeitos, vulnerabilidades e como reportar incidentes de segurança.",
+      "tags": ["seguranca", "phishing", "incidente", "vulnerabilidade"],
+      "examples": [
+        "Recebi um e-mail suspeito em nome da empresa, o que faço?",
+        "Como reporto uma vulnerabilidade encontrada no sistema?"
+      ]
+    }
+  ]
+}
