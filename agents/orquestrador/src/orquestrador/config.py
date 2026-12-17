@@ -9,6 +9,7 @@ from pydantic import Field
 from agentes_common.config import Settings
 
 DIR_PROMPTS_PADRAO = Path(__file__).resolve().parents[2] / "prompts"
+DIR_CONHECIMENTO_PADRAO = Path(__file__).resolve().parents[2] / "knowledge"
 
 
 class SettingsOrquestrador(Settings):
@@ -22,6 +23,7 @@ class SettingsOrquestrador(Settings):
     agent_card_retry_seconds: float = Field(default=10.0, ge=0)
     agent_card_timeout_seconds: float = Field(default=3.0, gt=0)
     prompts_dir: Path = DIR_PROMPTS_PADRAO
+    knowledge_dir: Path = DIR_CONHECIMENTO_PADRAO
 
     def lista_especialistas(self) -> list[tuple[str | None, str]]:
         """Retorna pares (id opcional, url base)."""

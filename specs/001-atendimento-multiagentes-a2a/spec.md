@@ -100,6 +100,7 @@ Um desenvolvedor ou avaliador abre a documentação interativa de cada um dos 3 
 - Pergunta excessivamente longa ou nome inválido: rejeitada com erro de validação.
 - Tentativa de manipulação das instruções do agente pelo conteúdo da pergunta (prompt injection): o agente mantém seu papel e não revela instruções internas nem credenciais.
 - Usuário informa dados sensíveis (ex.: senhas) na pergunta: o sistema não os repete na resposta e não os registra em logs.
+- Pergunta pertinente ao domínio, mas sem detalhe exato na base: o agente oferece orientação geral segura, distingue-a de fatos internos e não inventa política, preço ou capacidade da empresa.
 
 ## Requirements *(mandatory)*
 
@@ -110,7 +111,7 @@ Um desenvolvedor ou avaliador abre a documentação interativa de cada um dos 3 
 - **FR-001**: O orquestrador MUST ser o único ponto de entrada para usuários, recebendo o **nome do usuário** e a **pergunta**.
 - **FR-002**: O orquestrador MUST validar a entrada: nome e pergunta obrigatórios, não vazios, nome com até 100 caracteres e pergunta com até 2.000 caracteres; entradas inválidas MUST retornar erro de validação sem acionar a IA.
 - **FR-003**: O orquestrador MUST classificar cada pergunta em uma das categorias: **suporte/geral**, **segurança**, **comercial** (ou combinação de categorias, ou fora de escopo).
-- **FR-004**: O orquestrador MUST responder diretamente perguntas de suporte técnico e dúvidas gerais sobre a empresa de TI.
+- **FR-004**: O orquestrador MUST responder diretamente dúvidas gerais de suporte técnico e operação de sistemas, incluindo temas gerais de TI pertinentes ao suporte.
 - **FR-005**: O orquestrador MUST delegar perguntas de segurança ao especialista em segurança e perguntas comerciais ao especialista comercial, usando o protocolo de comunicação entre agentes A2A.
 - **FR-006**: O orquestrador MUST decidir o encaminhamento com base nas habilidades descritas nos Agent Cards dos especialistas, cujos endereços são configuráveis.
 - **FR-007**: O orquestrador MUST retornar uma **resposta estruturada** contendo, no mínimo: identificador do atendimento, nome do usuário, pergunta original, categoria identificada, agente(s) responsável(is) pela resposta, texto da resposta, status do atendimento (sucesso, parcial ou erro) e data/hora.
@@ -121,8 +122,8 @@ Um desenvolvedor ou avaliador abre a documentação interativa de cada um dos 3 
 
 **Especialistas**
 
-- **FR-012**: O especialista em segurança MUST responder perguntas sobre segurança da informação dos sistemas da empresa (proteção de dados, autenticação, boas práticas, incidentes, conformidade), recusando pedidos de natureza ofensiva/maliciosa.
-- **FR-013**: O especialista comercial MUST responder perguntas de clientes interessados em adquirir ou contratar os softwares da empresa (produtos, planos, modalidades de contratação, demonstrações, próximos passos com vendas).
+- **FR-012**: O especialista em segurança MUST responder dúvidas gerais sobre segurança da informação e segurança de sistemas, além das políticas conhecidas da empresa (proteção de dados, senhas, autenticação, boas práticas, incidentes e privacidade), recusando pedidos de natureza ofensiva/maliciosa.
+- **FR-013**: O especialista comercial MUST ajudar pessoas interessadas em comprar ou contratar os softwares da empresa, esclarecendo produtos, critérios de escolha, planos, modalidades, demonstrações e próximos passos com vendas.
 - **FR-014**: Cada especialista MUST publicar um **Agent Card** acessível pelo protocolo A2A, contendo nome, descrição, versão, endereço de acesso, capacidades e lista de habilidades com descrição e exemplos.
 - **FR-015**: Cada especialista MUST atender apenas ao seu próprio domínio; perguntas fora do domínio MUST ser sinalizadas como tal ao orquestrador.
 - **FR-016**: Especialistas MUST NOT se comunicar diretamente entre si; toda coordenação passa pelo orquestrador.
@@ -137,6 +138,7 @@ Um desenvolvedor ou avaliador abre a documentação interativa de cada um dos 3 
 - **FR-022**: Cada agente MUST registrar logs estruturados com identificador de correlação propagado do orquestrador aos especialistas, sem registrar credenciais nem dados sensíveis do usuário.
 - **FR-023**: Credenciais de acesso ao provedor de IA MUST ser fornecidas por configuração externa e nunca expostas em respostas ou logs.
 - **FR-024**: Os agentes MUST tratar o conteúdo enviado pelo usuário como não confiável, mantendo seu papel diante de tentativas de manipulação de instruções.
+- **FR-025**: Cada agente MUST carregar na inicialização sua própria base de conhecimento versionada em Markdown, usá-la para responder perguntas dentro do seu domínio e tentar oferecer orientação útil quando ela não trouxer o detalhe exato. Fatos específicos da empresa que não constem da base MUST NOT ser inventados; perguntas fora do domínio MUST continuar sendo sinalizadas como tal.
 
 ### Key Entities
 
@@ -166,7 +168,7 @@ Um desenvolvedor ou avaliador abre a documentação interativa de cada um dos 3 
 - **Restrições técnicas impostas pelo solicitante** (detalhadas no plano técnico): Python, documentação Swagger/OpenAPI, execução em contêineres Docker, comunicação entre agentes via protocolo A2A com Agent Cards e integração com a API da OpenAI.
 - O atendimento é **sem estado** entre perguntas nesta versão: cada pergunta é tratada isoladamente; histórico de conversa e memória entre sessões estão fora do escopo.
 - Não há autenticação de usuários finais nesta versão; o nome informado é usado apenas para personalização e rastreio do atendimento. Exposição pública na internet está fora do escopo (uso em ambiente controlado/local).
-- O conhecimento sobre a empresa (produtos, planos, políticas de segurança) vem de instruções de sistema de cada agente com informações fictícias/genéricas; integração com bases de conhecimento, CRM, catálogo de preços reais ou sistema de chamados está fora do escopo.
+- Cada agente mantém uma base de conhecimento local, versionada em Markdown e carregada nas instruções do LLM na inicialização. Os dados específicos da TechNova são fictícios; conexão externa com bases/RAG, CRM, catálogo de preços reais ou sistema de chamados permanece fora do escopo.
 - Idioma principal das interações: português do Brasil.
 - Interface gráfica para usuário final está fora do escopo; a interação ocorre pela API e por sua documentação interativa.
 - Requer acesso à internet e uma chave válida da API da OpenAI para operação real; testes automatizados usam simulações do provedor de IA.

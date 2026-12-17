@@ -29,6 +29,7 @@ from agentes_common.prompts import (
     FIM_USUARIO,
     INICIO_USUARIO,
     carregar_prompt,
+    carregar_prompt_com_base,
     delimitar_conteudo_usuario,
 )
 
@@ -245,6 +246,30 @@ def test_carregar_prompt_versionado(tmp_path: Any) -> None:
     p = carregar_prompt(arq)
     assert p.versao == "1.2.0"
     assert p.texto == "Você é um agente."
+
+
+def test_carregar_prompt_com_base_anexa_conhecimento_e_versoes(tmp_path: Any) -> None:
+    prompt = tmp_path / "sistema.md"
+    prompt.write_text("---\nversao: 2.0\n---\nResponda com cuidado.", encoding="utf-8")
+    base = tmp_path / "base_conhecimento.md"
+    base.write_text("---\nversao: 1.3\n---\nFato de referência.", encoding="utf-8")
+
+    carregado = carregar_prompt_com_base(prompt, base)
+
+    assert carregado.versao == "2.0+kb-1.3"
+    assert "Responda com cuidado." in carregado.texto
+    assert "<BASE_DE_CONHECIMENTO>" in carregado.texto
+    assert "Fato de referência." in carregado.texto
+
+
+def test_carregar_prompt_com_base_rejeita_arquivo_vazio(tmp_path: Any) -> None:
+    prompt = tmp_path / "sistema.md"
+    prompt.write_text("Instruções.", encoding="utf-8")
+    base = tmp_path / "base_conhecimento.md"
+    base.write_text("---\nversao: 1.0\n---\n   ", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="base de conhecimento está vazia"):
+        carregar_prompt_com_base(prompt, base)
 
 
 def test_delimitar_neutraliza_marcadores_forjados() -> None:

@@ -37,6 +37,16 @@ flowchart LR
 4. Falha/timeout de especialista **nunca derruba** o orquestrador: a resposta vem com `status`
    `erro` ou `parcial` e `avisos`.
 
+### Bases de conhecimento
+
+Cada agente carrega na inicialização seu arquivo `knowledge/base_conhecimento.md` junto ao prompt
+versionado. O orquestrador reúne orientações de suporte técnico geral e informações fictícias da
+TechNova; o especialista de segurança combina recomendações gerais com políticas fictícias; o
+especialista comercial usa o catálogo e preços de referência fictícios. Para perguntas relacionadas,
+os agentes tentam ajudar mesmo quando falta um detalhe específico, sem inventar política, preço ou
+capacidade da empresa. Perguntas fora do domínio continuam sendo encaminhadas ou sinalizadas como
+fora de escopo.
+
 ### Resposta estruturada
 
 ```json
@@ -150,8 +160,10 @@ agents/
 ├── common/                    # pacote compartilhado: config, logging JSON, erros, LLMClient, A2A utils,
 │                              # base reutilizável dos especialistas (serviço, executor, rotas A2A)
 ├── orquestrador/              # API + roteador LLM + registro de Agent Cards + cliente A2A
-├── especialista_seguranca/    # servidor A2A + Agent Card + prompt de segurança
-└── especialista_comercial/    # servidor A2A + Agent Card + prompt comercial
+│   ├── prompts/               # suporte, roteador e consolidação
+│   └── knowledge/             # base de suporte técnico
+├── especialista_seguranca/    # servidor A2A + Agent Card + prompt e base de segurança
+└── especialista_comercial/    # servidor A2A + Agent Card + prompt e base comercial
     (cada agente: pyproject.toml, Dockerfile, prompts/*.md versionados, src/, tests/)
 tests_e2e/                     # ponta a ponta + avaliação live
 docker-compose.yml · .env.example · Makefile · scripts/check.ps1

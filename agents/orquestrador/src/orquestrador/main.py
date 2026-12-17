@@ -18,7 +18,7 @@ from agentes_common.especialista_base import montar_rotas_a2a
 from agentes_common.llm import LLMClient, criar_llm_client
 from agentes_common.logging import configure_logging, obter_correlation_id
 from agentes_common.middleware import CORRELATION_HEADER
-from agentes_common.prompts import carregar_prompt
+from agentes_common.prompts import carregar_prompt, carregar_prompt_com_base
 from orquestrador.a2a.card import ExecutorOrquestrador, criar_agent_card
 from orquestrador.a2a.cliente import ClienteA2A
 from orquestrador.a2a.registry import RegistroAgentes
@@ -70,7 +70,9 @@ def criar_app(
     prompts = settings.prompts_dir
     servico = ServicoAtendimento(
         llm=llm,
-        prompt_suporte=carregar_prompt(prompts / "suporte.md"),
+        prompt_suporte=carregar_prompt_com_base(
+            prompts / "suporte.md", settings.knowledge_dir / "base_conhecimento.md"
+        ),
         roteador=Roteador(llm, carregar_prompt(prompts / "roteador.md")),
         consolidador=Consolidador(llm, carregar_prompt(prompts / "consolidador.md")),
         registro=registro,

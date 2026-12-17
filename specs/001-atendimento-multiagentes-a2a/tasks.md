@@ -206,6 +206,10 @@
 - [X] T082 Verificar ausência de segredos no repositório (`.env` ignorado, nenhuma chave em código/testes/logs de exemplo) e revisar `.env.example`
 - [X] T083 Executar manualmente quickstart.md V1–V10 com a OpenAI real e registrar resultado/observações em `specs/001-atendimento-multiagentes-a2a/quickstart.md` (seção "Resultados da validação")
 - [X] T084 Registrar a versão exata do `a2a-sdk` fixada e eventuais desvios da A2A v1.0 em `specs/001-atendimento-multiagentes-a2a/research.md` (R1/R2) e, se houver desvio, em Complexity Tracking de `plan.md`
+- [X] T085 Criar e integrar bases de conhecimento Markdown versionadas para os três agentes, carregando seu conteúdo nos prompts de sistema
+- [X] T086 Ajustar os prompts para responder perguntas pertinentes ao domínio mesmo quando a base não trouxer o detalhe exato, sem inventar fatos internos nem atender assuntos fora do domínio
+- [X] T087 Atualizar especificação, plano, pesquisa, quickstart e README para documentar o carregamento e os limites das bases de conhecimento
+- [X] T088 Adicionar testes unitários para carregamento, inclusão no prompt e uso de cada base de conhecimento
 
 ---
 

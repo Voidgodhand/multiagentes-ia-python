@@ -31,7 +31,7 @@ Abordagem técnica detalhada em [research.md](./research.md); entidades em [data
 
 **Constraints**: timeout A2A 20 s; timeout OpenAI 30 s com 2 retries; corpo da requisição ≤ 16 KB; pergunta ≤ 2000 caracteres; nenhum segredo em código, logs ou respostas; orquestrador nunca falha por indisponibilidade de especialista
 
-**Scale/Scope**: 3 serviços, 1 pacote comum, ~5 endpoints REST por serviço, 2 Agent Cards de especialistas (+1 do orquestrador) com 3 skills cada
+**Scale/Scope**: 3 serviços, 1 pacote comum, 3 bases de conhecimento Markdown versionadas carregadas na inicialização, ~5 endpoints REST por serviço, 2 Agent Cards de especialistas (+1 do orquestrador) com 3 skills cada
 
 ## Constitution Check
 
@@ -42,7 +42,7 @@ Abordagem técnica detalhada em [research.md](./research.md); entidades em [data
 | I. Orquestrador + Especialistas | Exatamente 3 agentes (1 orquestrador + 2 especialistas com domínios não sobrepostos: segurança × comercial); orquestrador é o único ponto de entrada externo; especialistas não se chamam (FR-016); cada agente com processo, porta, `pyproject.toml` e Dockerfile próprios | ✅ | ✅ |
 | II. API REST + OpenAPI/Swagger | FastAPI nos 3; `/docs`, `/openapi.json`, `/health`; prefixo `/api/v1`; modelos Pydantic tipados; `ErrorResponse` único ([data-model](./data-model.md#errorresponse)) | ✅ | ✅ |
 | III. Comunicação via A2A | A2A **v1.0**, JSON-RPC 2.0, `SendMessage`; Agent Card em `/.well-known/agent-card.json` nos 3 agentes; descoberta por URLs configuráveis (`SPECIALIST_URLS`); roteamento baseado nas skills dos cards; timeout + tratamento de falhas ([a2a-protocol.md](./contracts/a2a-protocol.md)) | ✅ | ✅ |
-| IV. OpenAI (gpt-6-luna) | SDK oficial; `OPENAI_MODEL` (padrão `gpt-6-luna`); `OPENAI_API_KEY` só por env; timeout + retry/backoff nativo; prompts versionados em `prompts/`; `LLMClient` encapsulado e mockável | ✅ | ✅ |
+| IV. OpenAI (gpt-6-luna) | SDK oficial; `OPENAI_MODEL` (padrão `gpt-6-luna`); `OPENAI_API_KEY` só por env; timeout + retry/backoff nativo; prompts e bases Markdown versionados por agente; `LLMClient` encapsulado e mockável | ✅ | ✅ |
 | V. Testes de contrato e integração | Unitários + contrato (OpenAPI, Agent Card, payload A2A) por agente; E2E via compose com `LLM_MODE=fake`; nenhum teste depende da OpenAI real por padrão | ✅ | ✅ |
 | VI. Observabilidade | Logs JSON; `X-Correlation-ID` → `contextId`/`metadata.correlationId`; métricas de chamada OpenAI (modelo, latência, tokens, status) sem conteúdo sensível | ✅ | ✅ |
 | VII. Segurança, configuração, simplicidade | Config por env + `.env.example`; validação e limite de payload; delimitação de conteúdo do usuário nos prompts; saída LLM tratada como texto; sem DB, fila, cache distribuído ou frameworks de agentes (YAGNI) | ✅ | ✅ |
@@ -212,6 +212,7 @@ agents/
 ├── orquestrador/
 │   ├── pyproject.toml · uv.lock · Dockerfile
 │   ├── prompts/                    # roteador.md, suporte.md, consolidador.md
+│   ├── knowledge/base_conhecimento.md # suporte técnico geral + referências fictícias da empresa
 │   ├── src/orquestrador/
 │   │   ├── main.py                 # app FastAPI
 │   │   ├── api/routes.py
@@ -222,6 +223,7 @@ agents/
 ├── especialista_seguranca/
 │   ├── pyproject.toml · uv.lock · Dockerfile
 │   ├── prompts/sistema.md
+│   ├── knowledge/base_conhecimento.md # segurança geral + políticas fictícias da empresa
 │   ├── src/especialista_seguranca/
 │   │   ├── main.py
 │   │   ├── api/routes.py
@@ -229,7 +231,9 @@ agents/
 │   │   ├── services/especialista.py
 │   │   └── a2a/{servidor,executor,card}.py
 │   └── tests/{unit,contract}/
-└── especialista_comercial/         # mesma estrutura do especialista de segurança
+├── especialista_comercial/
+│   ├── prompts/sistema.md
+│   └── knowledge/base_conhecimento.md # catálogo, preços de referência e contatos fictícios
 tests_e2e/                          # fluxo ponta a ponta via docker compose (LLM_MODE=fake)
 ├── pyproject.toml
 └── test_fluxo_atendimento.py

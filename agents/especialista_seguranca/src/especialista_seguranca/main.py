@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from agentes_common.app_base import configurar_app
 from agentes_common.llm import LLMClient, criar_llm_client
 from agentes_common.logging import configure_logging
-from agentes_common.prompts import carregar_prompt
+from agentes_common.prompts import carregar_prompt_com_base
 from especialista_seguranca.a2a.servidor import montar_servidor_a2a
 from especialista_seguranca.api.routes import router
 from especialista_seguranca.config import AGENTE_ID, SettingsEspecialista
@@ -31,7 +31,11 @@ def criar_app(
     settings = settings or SettingsEspecialista()
     configure_logging(AGENTE_ID, settings.log_level)
     servico = ServicoEspecialista(
-        carregar_prompt(settings.prompts_dir / "sistema.md"), llm or criar_llm_client(settings)
+        carregar_prompt_com_base(
+            settings.prompts_dir / "sistema.md",
+            settings.knowledge_dir / "base_conhecimento.md",
+        ),
+        llm or criar_llm_client(settings),
     )
     app = FastAPI(
         title="Especialista em Segurança da Informação - TechNova",

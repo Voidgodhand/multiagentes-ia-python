@@ -72,10 +72,12 @@ Este documento consolida as decisões técnicas (Fase 0) que resolvem as incerte
 - **Decision**: Validação Pydantic (nome 1–100, pergunta 1–2000 caracteres, *trim*, rejeitar caracteres de controle); limite de corpo de requisição (16 KB) no orquestrador; prompts de sistema que delimitam o conteúdo do usuário (ex.: entre marcadores) e instruem o modelo a ignorar instruções embutidas; máscara de padrões sensíveis (senhas/tokens/cartões) antes de logar; saída do LLM tratada apenas como texto.
 - **Rationale**: Princípio VII; FR-024; SC-008.
 
-## R10. Prompts de sistema e conhecimento da empresa
+## R10. Prompts de sistema e bases de conhecimento
 
-- **Decision**: Prompts versionados em arquivos `prompts/*.md` dentro de cada agente (com cabeçalho de versão), carregados na inicialização. Empresa fictícia **"TechNova Soluções em TI"** com catálogo/políticas fictícias descritos nos prompts.
-- **Rationale**: Princípio IV (prompts centralizados e versionados); spec Assumptions (conhecimento fictício).
+- **Decision**: Prompts versionados em `prompts/*.md` e uma base `knowledge/base_conhecimento.md` por agente; ambos são lidos em UTF-8 na inicialização e a base é anexada às instruções do LLM por `carregar_prompt_com_base`. O registro de versão combina prompt e base. Cada base distingue orientações gerais das informações fictícias da empresa **TechNova Soluções em TI**.
+- **Rationale**: conhecimento local, revisável e empacotado com o agente, sem serviço externo ou busca em tempo de execução; respeita simplicidade, testes offline e o requisito de responder a perguntas relacionadas mesmo quando a base não contém todos os detalhes.
+- **Regra de resposta**: use a base para fatos internos; quando um detalhe interno faltar, declare a lacuna e tente uma orientação geral segura. Nunca invente políticas, preços, recursos ou compromissos da TechNova. Perguntas fora do domínio continuam sinalizadas como fora de domínio. Solicitações ofensivas de segurança continuam recusadas.
+- **Fontes gerais de segurança registradas**: NIST SP 800-63B-4, CISA Secure Our World e OWASP Password Storage/MFA Cheat Sheets; valores específicos da TechNova são fictícios e não substituem orientação geral atual.
 
 ## R11. Testes
 
